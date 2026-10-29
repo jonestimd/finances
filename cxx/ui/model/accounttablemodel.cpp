@@ -45,7 +45,7 @@ namespace accounttablemodel {
 
 using namespace accounttablemodel;
 
-AccountTableModel::AccountTableModel(AccountStore *store, AddCompany addCompany)
+AccountTableModel::AccountTableModel(AccountStore *store, ComboBoxModel::CreateValue addCompany)
     : PodTableModel<Account, AccountStore>{
         store,
         QList<ColumnAdapter<Account>*>{

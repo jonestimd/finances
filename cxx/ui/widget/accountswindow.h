@@ -33,7 +33,6 @@ public Q_SLOTS:
     void selectionChanged();
 
 private:
-    void addCompany(const QString &name);
     Q_INVOKABLE void newCompany(const Company *company);
 };
 #endif // ACCOUNTSWINDOW_H

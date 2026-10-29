@@ -12,7 +12,7 @@ class CompanyStore : public EntityStore<Company, CompanyService> {
 public:
     CompanyStore(CompanyService *service, StatusMessageStore* messageStore);
 
-    void addCompany(QWidget *source, const QString &name, const char *callback);
+    void addCompany(QWidget *source, const char *callback, const QString &name);
     using EntityStore::load;
 
 private:

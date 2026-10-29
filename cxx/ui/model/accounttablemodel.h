@@ -9,10 +9,8 @@
 
 class AccountTableModel : public PodTableModel<Account, AccountStore> {
     Q_OBJECT
-    using AddCompany = ComboBoxModel::CreateValue;
-
 public:
-    explicit AccountTableModel(AccountStore *store, AddCompany addCompany = nullptr);
+    explicit AccountTableModel(AccountStore *store, ComboBoxModel::CreateValue addCompany = nullptr);
 
     void companiesLoaded(const QList<domain_id> companyIds);
 };

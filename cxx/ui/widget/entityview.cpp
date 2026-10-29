@@ -165,7 +165,9 @@ void EntityView::restoreSelection() {
             index = sortModel->index(std::min(row, count-1), 0, index);
         }
         int column = std::min(lastColumn, sortModel->columnCount({})-1);
-        itemView->selectionModel()->setCurrentIndex(index.siblingAtColumn(column), QItemSelectionModel::ClearAndSelect);
+        auto selected = index.siblingAtColumn(column);
+        itemView->selectionModel()->setCurrentIndex(selected, QItemSelectionModel::ClearAndSelect);
+        itemView->scrollTo(selected);
         lastSelection.clear();
     }
 }

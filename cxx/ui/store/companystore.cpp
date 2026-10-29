@@ -3,7 +3,7 @@
 
 CompanyStore::CompanyStore(CompanyService *service, StatusMessageStore* messageStore) : EntityStore{service, messageStore} {}
 
-void CompanyStore::addCompany(QWidget *source, const QString &name, const char *callback) {
+void CompanyStore::addCompany(QWidget *source, const char *callback, const QString &name) {
     doInBackground(source, tr(SAVING_COMPANY), [=, this] {
         auto company = service->add(name, user);
         update(QList{company});

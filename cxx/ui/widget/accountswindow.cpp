@@ -12,10 +12,15 @@
 
 using namespace finances;
 
+inline ComboBoxModel::CreateValue bindAddCompany(UiContext* context, AccountsWindow* window) {
+    auto companyStore = &context->dataStore->accountStore->companyStore;
+    return std::bind_front(&CompanyStore::addCompany, companyStore, window, "newCompany");
+}
+
 AccountsWindow::AccountsWindow(UiContext *context)
     : EntityWindow{
         tr(ACCOUNT_TITLE),
-        new AccountTableModel(context->dataStore->accountStore, std::bind_front(&AccountsWindow::addCompany, this)),
+        new AccountTableModel(context->dataStore->accountStore, bindAddCompany(context, this)),
         new QTableView(),
         &context->dataStore->messageStore
     }
@@ -103,14 +108,12 @@ void AccountsWindow::selectionChanged() {
     showAccount->setEnabled(entityView.selectedIndex().isValid());
 }
 
-void AccountsWindow::addCompany(const QString &name) {
-    dataStore->accountStore->companyStore.addCompany(this, name, "newCompany");
-}
-
 void AccountsWindow::newCompany(const Company *company) {
     if (company) {
         auto index = entityView.selectedIndex();
         model()->setData(index, QVariant::fromValue(static_cast<const NamedEntity*>(company)), Qt::EditRole);
+        auto sortIndex = entityView.sortModel->mapFromSource(index);
+        entityView.selectIndex(sortIndex);
     }
     entityView.itemView->setFocus(Qt::ActiveWindowFocusReason);
 }
