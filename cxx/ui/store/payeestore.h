@@ -4,7 +4,7 @@
 #include "service/payeeservice.h"
 #include "entitystore.h"
 
-class PayeeStore : public EntityStore<Payee, PayeeService> {
+class PayeeStore : public NamedEntityStore<Payee, PayeeService> {
     Q_OBJECT
 
     const DataStore* dataStore;

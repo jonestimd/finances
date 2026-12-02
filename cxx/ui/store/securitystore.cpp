@@ -4,7 +4,7 @@
 #include "ui/widget/statusmessage.h"
 
 SecurityStore::SecurityStore(SecurityService *service, StatusMessageStore* messageStore, StockSplitService* stockSplitService, SecurityLotService* securityLotService)
-    : EntityStore{service, messageStore}
+    : NamedEntityStore{service, messageStore}
     , stockSplitStore{stockSplitService, messageStore}
     , securityLotService{securityLotService}
 {}

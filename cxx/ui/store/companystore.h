@@ -6,13 +6,12 @@
 
 class AccountStore;
 
-class CompanyStore : public EntityStore<Company, CompanyService> {
+class CompanyStore : public NamedEntityStore<Company, CompanyService> {
     friend AccountStore;
 
 public:
     CompanyStore(CompanyService *service, StatusMessageStore* messageStore);
 
-    void addCompany(QWidget *source, const char *callback, const QString &name);
     using EntityStore::load;
 
 private:

@@ -1,6 +1,7 @@
 #ifndef ENTITYSTORE_H
 #define ENTITYSTORE_H
 
+#include "service/entityservice.h"
 #include "ui/model/comboboxmodel.h"
 #include "service/model/bulkupdate.h"
 #include "service/model/transaction.h"
@@ -20,6 +21,11 @@ protected:
     static const QString user;
     StatusMessageStore* const messageStore;
 
+    /**
+     * @brief doInBackground Perform a task on a background thread and block the UI until it completes.
+     * @param source the `QWidget` that triggered the task.  Used for displaying a dialog when an error occurs.
+     * @param message description of the task to display to the user.
+     */
     void doInBackground(QWidget* source, const QString& message, Runnable task, Runnable onError = nullptr) const;
 
 public:
@@ -92,13 +98,6 @@ public:
         for (auto i = byId.cbegin(); i != byId.cend(); i++) {
             if (!excludeIds.contains(i.key())) values.append(i.value());
         }
-    }
-
-    ComboBoxModel *newComboBoxModel(ComboBoxModel::CreateValue createValue = nullptr) const requires std::is_base_of_v<NamedEntity, T> {
-        QReadLocker locker(&byIdLock);
-        QList<const NamedEntity*> options;
-        for (auto i = byId.cbegin(); i != byId.cend(); i++) options.append(i.value());
-        return new ComboBoxModel(options, NamedEntity::getName, createValue);
     }
 
     /**
@@ -232,6 +231,38 @@ protected:
             }
         }
         return !updateIds.isEmpty();
+    }
+};
+
+template<typename T, class Service>
+requires requires(class Dao) {
+    std::is_base_of_v<NamedEntityService<T, Dao>, Service>;
+}
+class NamedEntityStore : public EntityStore<T, Service> {
+public:
+    NamedEntityStore(Service *service, StatusMessageStore* messageStore)
+        : EntityStore<T, Service>{service, messageStore} {}
+
+    ComboBoxModel* newComboBoxModel() const {
+        QList<const NamedEntity*> options;
+        this->forEachEntry([&](domain_id id, const T* entity) { options.append(entity); });
+        return new ComboBoxModel(options, NamedEntity::getName);
+    }
+
+    ComboBoxModel* newComboBoxModel(std::function<void(const QString&)> createValue) const {
+        QList<const NamedEntity*> options;
+        this->forEachEntry([&](domain_id id, const T* entity) { options.append(entity); });
+        return new ComboBoxModel(options, NamedEntity::getName, createValue);
+    }
+
+    void addEntity(const QString& title, const QString& name, std::function<void(const T*)> callback) {
+        this->doInBackground(qApp->activeWindow(), this->tr("Saving %1...").arg(title), [=, this]() {
+            auto entity = this->service->add(name, AbstractEntityStore::user);
+            this->update(QList{entity});
+            QMetaObject::invokeMethod(this, callback, Qt::QueuedConnection, entity);
+        }, [=, this]() {
+            QMetaObject::invokeMethod(this, callback, Qt::QueuedConnection, nullptr);
+        });
     }
 };
 

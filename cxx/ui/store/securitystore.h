@@ -9,7 +9,7 @@
 
 class EditLotsDialog;
 
-class SecurityStore : public EntityStore<Security, SecurityService> {
+class SecurityStore : public NamedEntityStore<Security, SecurityService> {
     Q_OBJECT
 public:
     StockSplitStore stockSplitStore;

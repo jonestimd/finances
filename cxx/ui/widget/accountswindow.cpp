@@ -13,8 +13,13 @@
 using namespace finances;
 
 inline ComboBoxModel::CreateValue bindAddCompany(UiContext* context, AccountsWindow* window) {
-    auto companyStore = &context->dataStore->accountStore->companyStore;
-    return std::bind_front(&CompanyStore::addCompany, companyStore, window, "newCompany");
+    // return std::bind_front(&CompanyStore::addEntity, companyStore, window, "newCompany");
+    return [=](const QString& name) {
+        auto companyStore = &context->dataStore->accountStore->companyStore;
+        companyStore->addEntity(QObject::tr("company"), name, [=](const Company* company) {
+            window->newCompany(company);
+        });
+    };
 }
 
 AccountsWindow::AccountsWindow(UiContext *context)

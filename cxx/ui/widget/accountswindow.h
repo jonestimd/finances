@@ -32,7 +32,7 @@ public Q_SLOTS:
     void showTransactions();
     void selectionChanged();
 
-private:
+// private:
     Q_INVOKABLE void newCompany(const Company *company);
 };
 #endif // ACCOUNTSWINDOW_H

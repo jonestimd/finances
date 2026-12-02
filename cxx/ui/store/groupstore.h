@@ -5,7 +5,7 @@
 #include "service/model/transactiongroup.h"
 #include "service/servicecontext.h"
 
-class GroupStore : public EntityStore<TransactionGroup, GroupService> {
+class GroupStore : public NamedEntityStore<TransactionGroup, GroupService> {
     Q_OBJECT
 
 public:

@@ -5,7 +5,7 @@
 Q_STATIC_LOGGING_CATEGORY(logger, "store.category")
 
 CategoryStore::CategoryStore(CategoryService* service, DataStore* dataStore)
-    : EntityStore(service, &dataStore->messageStore)
+    : NamedEntityStore(service, &dataStore->messageStore)
     , dataStore{dataStore}
 {}
 

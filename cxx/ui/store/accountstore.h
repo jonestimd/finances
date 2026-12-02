@@ -7,7 +7,7 @@
 
 class AccountTableModel;
 
-class AccountStore : public EntityStore<Account, AccountService> {
+class AccountStore : public NamedEntityStore<Account, AccountService> {
     Q_OBJECT
 public:
     class FriendKey {

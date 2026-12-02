@@ -5,7 +5,7 @@
 #include "service/model/category.h"
 #include "service/categoryservice.h"
 
-class CategoryStore : public EntityStore<Category, CategoryService> {
+class CategoryStore : public NamedEntityStore<Category, CategoryService> {
     Q_OBJECT
 
     DataStore* const dataStore;

@@ -5,7 +5,7 @@
 Q_STATIC_LOGGING_CATEGORY(logger, "store.account")
 
 AccountStore::AccountStore(ServiceContext *services, StatusMessageStore* messageStore)
-    : EntityStore{&services->accountService, messageStore}
+    : NamedEntityStore{&services->accountService, messageStore}
     , companyStore{&services->companyService, messageStore} {}
 
 bool AccountStore::load(EntityView *view, bool reload) {

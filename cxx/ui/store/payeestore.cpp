@@ -3,7 +3,7 @@
 #include "ui/widget/statusmessage.h"
 
 PayeeStore::PayeeStore(PayeeService *service, DataStore *dataStore)
-    : EntityStore{service, &dataStore->messageStore}
+    : NamedEntityStore{service, &dataStore->messageStore}
     , dataStore{dataStore}
 {}
 
