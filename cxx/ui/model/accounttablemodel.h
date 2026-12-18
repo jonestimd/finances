@@ -2,7 +2,6 @@
 #define ACCOUNTTABLEMODEL_H
 
 #include "podtablemodel.h"
-#include "comboboxmodel.h"
 #include "ui/store/accountstore.h"
 #include "service/model/account.h"
 #include <QAbstractTableModel>
@@ -10,7 +9,7 @@
 class AccountTableModel : public PodTableModel<Account, AccountStore> {
     Q_OBJECT
 public:
-    explicit AccountTableModel(AccountStore *store, ComboBoxModel::CreateValue addCompany = nullptr);
+    explicit AccountTableModel(AccountStore* store);
 
     void companiesLoaded(const QList<domain_id> companyIds);
 };

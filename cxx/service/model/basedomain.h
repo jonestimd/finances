@@ -76,6 +76,7 @@ public:
     const bool transfer;
 
     TransactionType(bool transfer);
+    TransactionType(bool transfer, const QString& name);
     TransactionType(bool transfer, const QSqlRecord &record, const char *nameColumn = "name");
 
     static QVariant getId(const QVariant& value);

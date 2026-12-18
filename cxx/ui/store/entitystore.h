@@ -255,7 +255,7 @@ public:
         return new ComboBoxModel(options, NamedEntity::getName, createValue);
     }
 
-    void addEntity(const QString& title, const QString& name, std::function<void(const T*)> callback) {
+    void addEntity(const QString& title, const QString& name, std::function<void(const NamedEntity*)> callback) {
         this->doInBackground(qApp->activeWindow(), this->tr("Saving %1...").arg(title), [=, this]() {
             auto entity = this->service->add(name, AbstractEntityStore::user);
             this->update(QList{entity});

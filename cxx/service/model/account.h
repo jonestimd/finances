@@ -18,7 +18,8 @@ public:
     QString currency;
 
     Account();
-    Account(const QSqlRecord &record);
+    Account(const QSqlRecord& record);
+    Account(const QString& name);
 
     bool security() const;
     bool deletable() const;

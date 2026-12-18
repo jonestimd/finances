@@ -2,7 +2,17 @@
 #include "settings.h"
 #include "ui/widget/dialog.h"
 
-AppWindow::AppWindow(QWidget *parent) : QMainWindow{parent} {}
+AppWindow::AppWindow(const QString& entityName, QAbstractItemModel* model, QAbstractItemView* itemView, QHeaderView* viewHeader, StatusMessageStore* messageStore)
+    : entityView{this, messageStore, model, itemView, viewHeader, entityName}
+{
+    addToolBar(&entityView.toolbar);
+    setCentralWidget(itemView);
+    setStatusBar(&entityView.statusBar);
+}
+
+std::function<void (const NamedEntity*)> AppWindow::newRelationCallback(const QModelIndex index) {
+    return entityView.newRelationCallback(index);
+}
 
 void AppWindow::saveData() {
     qCritical("saveData not implemented");

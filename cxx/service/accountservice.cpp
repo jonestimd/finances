@@ -3,7 +3,7 @@
 #include "database/companydao.h"
 
 AccountService::AccountService(ConnectionPool *connectionPool, AccountDao &accountDao, CompanyDao &companyDao)
-    : EntityService(connectionPool, accountDao)
+    : NamedEntityService(connectionPool, accountDao)
     , companyDao{companyDao} {}
 
 QList<const Account*> AccountService::update(BulkUpdate<Account> &changes, const QString &user, QHash<domain_id, const Company*> &companies) {

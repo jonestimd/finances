@@ -17,6 +17,8 @@ Account::Account(const QSqlRecord &record)
     , currency{sql::getString(record, "currency")}
 {}
 
+Account::Account(const QString& name) : TransactionType{true, name} {}
+
 bool Account::security() const {
     return type->security;
 }

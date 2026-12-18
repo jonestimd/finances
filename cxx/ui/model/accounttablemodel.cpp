@@ -45,12 +45,12 @@ namespace accounttablemodel {
 
 using namespace accounttablemodel;
 
-AccountTableModel::AccountTableModel(AccountStore *store, ComboBoxModel::CreateValue addCompany)
+AccountTableModel::AccountTableModel(AccountStore* store)
     : PodTableModel<Account, AccountStore>{
         store,
         QList<ColumnAdapter<Account>*>{
             new FieldColumnAdapter<Account, bool>(tr("Closed"), &Account::closed),
-            new RelationColumnAdapter<Account, Company, CompanyStore, optional_id>(tr("Company"), &Account::companyId, &store->companyStore, addCompany),
+            new RelationColumnAdapter<Account, Company, CompanyStore, optional_id, true>(tr("Company"), &Account::companyId, &store->companyStore),
             new FieldColumnAdapter<Account, QString>(tr("Name"), &Account::name, true, new AccountValidatorFactory()),
             new EnumColumnAdapter<Account, AccountType>(tr("Type"), &Account::type, &AccountType::values, requiredValidatorFactory, true, &AccountType::isCompatible),
             new FieldColumnAdapter<Account, QString>(tr("Description"), &Account::description, true, trimmedValidatorFactory),

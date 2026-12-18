@@ -31,6 +31,9 @@ QString NamedEntity::getName(const NamedEntity *entity) {
 
 TransactionType::TransactionType(bool transfer) : NamedEntity{}, transfer{transfer} {}
 
+TransactionType::TransactionType(bool transfer, const QString& name)
+    : NamedEntity{name}, transfer{transfer} {}
+
 TransactionType::TransactionType(bool transfer, const QSqlRecord &record, const char *nameColumn)
     : NamedEntity{record, nameColumn}
     , transfer{transfer}

@@ -105,6 +105,17 @@ void EntityView::focusItemView() {
     else itemView->installEventFilter(new ViewFocusFilter);
 }
 
+std::function<void (const NamedEntity*)> EntityView::newRelationCallback(const QModelIndex index) {
+    return [=, this](const NamedEntity* related) {
+        if (related) {
+            model()->setData(index, QVariant::fromValue(related));
+            auto sortIndex = sortModel->mapFromSource(index);
+            selectIndex(sortIndex);
+        }
+        itemView->setFocus(Qt::ActiveWindowFocusReason);
+    };
+}
+
 void EntityView::showStatusMessage(const QString message) {
     if (itemView->isEnabled()) {
         saveSelection(itemView->currentIndex());

@@ -11,6 +11,8 @@
 
 #define SETTINGS_GROUP_PROP "settingsGroup"
 
+class NamedEntity;
+
 class EntityView : public QObject {
     Q_OBJECT
 protected:
@@ -42,6 +44,8 @@ public:
     void selectIndex(QModelIndex index);
 
     void focusItemView();
+
+    std::function<void(const NamedEntity*)> newRelationCallback(const QModelIndex index);
 
 public Q_SLOTS:
     void showStatusMessage(const QString message);

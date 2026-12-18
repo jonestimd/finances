@@ -7,7 +7,7 @@
 #include "entityservice.h"
 #include "model/company.h"
 
-class AccountService : public EntityService<Account, AccountDao> {
+class AccountService : public NamedEntityService<Account, AccountDao> {
     CompanyDao &companyDao;
 
 public:

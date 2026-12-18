@@ -2,28 +2,23 @@
 #define RELATIONCOLUMNADAPTER_H
 
 #include "columnadapter.h"
-#include "comboboxmodel.h"
 #include "service/model/basedomain.h"
+#include "ui/store/entitystore.h"
+#include "ui/widget/appwindow.h"
+#include "ui/widget/entityview.h"
 #include <QVariant>
 
-template<class T, NameAndId V, class Store, class IdValue = QVariant>
-    requires requires(Store *s, QVariant id, ComboBoxModel::CreateValue createValue) {
-        { s->value(id.toLongLong()) } -> std::convertible_to<const V*>;
-        { s->contains(id.toLongLong()) } -> std::convertible_to<bool>;
-        { s->newComboBoxModel(createValue) } -> std::convertible_to<ComboBoxModel*>;
+template<class T, NameAndId V, class Store, class IdValue = QVariant, bool createValue = false>
+    requires requires(class Service) {
+        std::is_base_of_v<NamedEntityStore<V, Service>, Store>;
     }
 class RelationColumnAdapter : public FieldColumnAdapter<T, IdValue> {
-    using CreateValue = ComboBoxModel::CreateValue;
-
-    const Store *store;
-    CreateValue createValue;
+    Store* const store;
 
 public:
-    RelationColumnAdapter(const QString &title, IdValue T::*field, const Store *store,
-                          CreateValue createValue = nullptr, ValidatorFactory *validatorFactory = nullptr)
+    RelationColumnAdapter(const QString &title, IdValue T::*field, Store *store, ValidatorFactory *validatorFactory = nullptr)
         : FieldColumnAdapter<T, IdValue>(title, field, true, validatorFactory)
-        , store{store}
-        , createValue{createValue} {}
+        , store{store} {}
 
     /**
      * @param current pointer to new related entity if cell has been modified
@@ -44,7 +39,15 @@ public:
             return QVariant::fromValue(v);
         }
         if (role == finances::OptionsRole) {
-            return QVariant::fromValue(store->newComboBoxModel(createValue));
+            if constexpr (createValue) {
+                auto appWindow = qobject_cast<AppWindow*>(qApp->activeWindow());
+                if (appWindow) {
+                    return QVariant::fromValue(store->newComboBoxModel([=, this](const QString& name) {
+                        store->addEntity(this->title, name, appWindow->newRelationCallback(index));
+                    }));
+                }
+            }
+            return QVariant::fromValue(store->newComboBoxModel());
         }
         return value;
     }

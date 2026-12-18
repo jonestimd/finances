@@ -13,8 +13,14 @@
 
 class AppWindow : public QMainWindow {
     Q_OBJECT
+protected:
+    EntityView entityView;
+
+    explicit AppWindow(const QString& entityName, QAbstractItemModel* model, QAbstractItemView* itemView,
+                       QHeaderView* viewHeader, StatusMessageStore* messageStore);
+
 public:
-    explicit AppWindow(QWidget* parent = nullptr);
+    std::function<void(const NamedEntity*)> newRelationCallback(const QModelIndex index);
 
     Q_INVOKABLE virtual void loadData() = 0;
     Q_INVOKABLE virtual void saveData();
@@ -30,22 +36,10 @@ template<class Model>
 requires std::is_base_of_v<QAbstractItemModel, Model>
 class EntityWindow : public AppWindow {
 protected:
-    EntityView entityView;
-
-    explicit EntityWindow(const QString &entityName, Model *model, QAbstractItemView *itemView,
-                          QHeaderView *viewHeader, StatusMessageStore* messageStore)
-        : AppWindow{}
-        , entityView{this, messageStore, model, itemView, viewHeader, entityName}
-    {
-        addToolBar(&entityView.toolbar);
-        setCentralWidget(itemView);
-        setStatusBar(&entityView.statusBar);
-    }
-
     EntityWindow(const QString &entityName, Model *model, QTableView *itemView, StatusMessageStore* messageStore)
-        : EntityWindow{entityName, model, itemView, itemView->horizontalHeader(), messageStore} {}
+        : AppWindow{entityName, model, itemView, itemView->horizontalHeader(), messageStore} {}
     EntityWindow(const QString &entityName, Model *model, QTreeView *itemView, StatusMessageStore* messageStore)
-        : EntityWindow{entityName, model, itemView, itemView->header(), messageStore}
+        : AppWindow{entityName, model, itemView, itemView->header(), messageStore}
     {
         using enum QAbstractItemView::EditTrigger;
         itemView->setSelectionBehavior(QAbstractItemView::SelectItems);
