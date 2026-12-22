@@ -112,7 +112,8 @@ private:
 
     static void triggerShortcut(TxWindowHolder& holder, QKeyCombination shortcut) {
         auto toolbar = holder.window->findChild<QToolBar*>();
-        for (auto action : toolbar->actions()) {
+        const auto actions = toolbar->actions();
+        for (auto action : actions) {
             if (action->shortcut() == QKeySequence{shortcut}) {
                 action->trigger();
                 return;
@@ -149,6 +150,15 @@ private:
         QVERIFY(editSpy.wait());
     }
 
+    static void clearSelectedValue(QAbstractItemView *view) {
+        QSignalSpy editSpy(view->itemDelegate(), &QAbstractItemDelegate::closeEditor);
+        QVERIFY(editSpy.isValid());
+        QTest::keyClick(view, Qt::Key_F2);
+        auto editor = qobject_cast<RelationEditor*>(view->window()->focusWidget());
+        QTest::keySequence(editor, {Qt::Key_Backspace, Qt::Key_Enter, Qt::Key_Enter});
+        QVERIFY(editSpy.wait());
+    }
+
     void fillTransaction(TxWindowHolder& holder, const char* refNumber, const char* payee, const char* description) {
         if (holder.window->focusWidget() != holder.view) holder.focusWindow();
         QTRY_COMPARE(holder.window->focusWidget(), holder.view);
@@ -158,7 +168,7 @@ private:
         enterText(holder.view, refNumber);
         QTest::keyClick(holder.view, Qt::Key_Tab);
         selectValue(holder.view, payee);
-        QTimer::singleShot(10, [](){
+        QTimer::singleShot(10, holder.window, [](){
             auto popup = uitest::findWindow<QMenu>();
             if (popup) QTest::keyClick(popup, Qt::Key_Escape);
         });
@@ -362,6 +372,26 @@ private slots:
         QCOMPARE(dataStore->categoryStore->value(categoryId)->details, categoryDetailCount+1);
     }
 
+    void clearRelations_savesTransaction() {
+        TxWindowHolder holder(openWindow(accountId));
+        holder.focusWindow();
+        QCOMPARE(holder.window->focusWidget(), holder.view);
+
+        holder.view->setCurrentIndex(holder.index(0, 0));
+        QCOMPARE(holder.window->focusWidget(), holder.view);
+        QTest::keySequence(holder.view, {Qt::Key_Tab, Qt::Key_Tab});
+        clearSelectedValue(holder.view);
+        QTest::keyClick(holder.view, Qt::Key_Down);
+        clearSelectedValue(holder.view);
+        triggerShortcut(holder, QKeyCombination{Qt::ControlModifier, Qt::Key_S});
+        QVERIFY(accountUpdatedSpy->wait());
+
+        QVERIFY(!holder.model()->hasUnsavedChanges());
+        auto tx = holder.model()->getRow(holder.index(0, {}));
+        verifyTransaction(tx, {}, {}, "");
+        verifyDetail(tx->detailIds.at(0), {}, {}, "23.45");
+    }
+
     void updateDetail_updatesRelatedWindows() {
         TxWindowHolder holder(openWindow(accountId));
         TxWindowHolder holder2(openWindow(altAccountId));
@@ -446,7 +476,7 @@ private slots:
     }
 
     void renameAccount_updatesTransactionDetails() {
-        auto txDetails = dbTestCase.saveTransfer(driver, accountId, altAccountId, {"65.78"});
+        dbTestCase.saveTransfer(driver, accountId, altAccountId, {"65.78"});
         AccountWindowHolder accountHolder(new AccountsWindow(uiContext));
         testRenameTxReference(accountId, accountHolder, 1, 2, dataStore->accountStore, TransactionTableModel::payeeColumn);
     }

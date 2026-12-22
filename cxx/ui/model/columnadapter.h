@@ -144,8 +144,8 @@ public:
     virtual void setValue(T *row, QVariant value) const  override {
         if (value.isValid() && value.toString().isEmpty()) value = QVariant{};
         if constexpr (std::is_same_v<Value, QVariant>) accessor->setValue(row, value);
-        else if constexpr (std::is_convertible_v<optional_value, QVariant> || std::is_same_v<optional_value, QDecNumber>) {
-            if (value.isNull()) accessor->getValue(row).reset();
+        else if constexpr (std::is_convertible_v<optional_value, domain_id> || std::is_same_v<optional_value, QDecNumber>) {
+            if (value.isNull()) accessor->setValue(row, std::optional<optional_value>{});
             else accessor->setValue(row, std::optional(value.value<optional_value>()));
         } else accessor->setValue(row, value.value<Value>());
     }
