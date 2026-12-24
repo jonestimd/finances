@@ -392,6 +392,22 @@ private slots:
         verifyDetail(tx->detailIds.at(0), {}, {}, "23.45");
     }
 
+    void clearSecurity_marksSharesInvalid() {
+        auto securityId = dbTestCase.addSecurity(driver, "security1")->id;
+        dbTestCase.saveTransaction(driver, factory::transaction(securityAccountId, {}, securityId.value()), {"123.45"}, {"-1"});
+        TxWindowHolder holder(openWindow(securityAccountId));
+        QSignalSpy updateSpy(dataStore->transactionStore, SIGNAL(valuesUpdated(QList<domain_id>)));
+        QVERIFY(updateSpy.isValid());
+
+        holder.view->setCurrentIndex(holder.index(0, 0));
+        QCOMPARE(holder.window->focusWidget(), holder.view);
+        QTest::keySequence(holder.view, {Qt::Key_Tab, Qt::Key_Tab, Qt::Key_Tab, Qt::Key_Tab});
+        clearSelectedValue(holder.view);
+
+        QVERIFY(holder.model()->hasUnsavedChanges());
+        QVERIFY(!holder.model()->isValid());
+    }
+
     void updateDetail_updatesRelatedWindows() {
         TxWindowHolder holder(openWindow(accountId));
         TxWindowHolder holder2(openWindow(altAccountId));

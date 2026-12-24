@@ -348,6 +348,7 @@ QVariant TransactionTableModel::data(const QModelIndex &index, int role) const {
 }
 
 bool TransactionTableModel::setData(const QModelIndex &index, const QVariant &value, int role) {
+    auto result = PodItemModel::setData(index, value, role);
     if (role == Qt::EditRole) {
         if (index.parent().isValid()) {
             auto parsed = detailColumns.at(index.column())->parseValue(value);
@@ -367,7 +368,11 @@ bool TransactionTableModel::setData(const QModelIndex &index, const QVariant &va
             }
         } else if (index.column() == securityColumn) {
             auto security = value.value<const NamedEntity *>();
-            if (isPendingAdd(index) && security) {
+            if (!security) {
+                for (int detailIndex = 0; detailIndex < rowCount(index); detailIndex++) {
+                    revalidateRow(this->index(detailIndex, 0, index));
+                }
+            } else if (isPendingAdd(index)) {
                 QMetaObject::invokeMethod(this, [=, this](domain_id securityId) {
                     store->findRecentForSecurity(accountId, securityId);
                 }, Qt::QueuedConnection, security->id.value());
@@ -379,7 +384,7 @@ bool TransactionTableModel::setData(const QModelIndex &index, const QVariant &va
             }
         }
     }
-    return PodItemModel::setData(index, value, role);
+    return result;
 }
 
 Qt::ItemFlags TransactionTableModel::flags(const QModelIndex &index) const {
@@ -405,7 +410,7 @@ bool TransactionTableModel::hasUnsavedChanges() const {
         if (!tx->isEmpty()) return true;
         for (auto detail : std::as_const(tx->details)) if (!detail->isEmpty()) return true;
     }
-    return !newDetails.isEmpty() || AdapterItemModel::hasUnsavedChanges(); // TODO don't bypass PotItemModel
+    return !newDetails.isEmpty() || AdapterItemModel::hasUnsavedChanges(); // TODO don't bypass PodItemModel
 }
 
 void TransactionTableModel::clearChanges() {

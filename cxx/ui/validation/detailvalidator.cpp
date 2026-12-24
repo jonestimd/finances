@@ -18,7 +18,7 @@ const QString SharesValidatorFactory::isValid(const QModelIndex &index, QString 
         if (shares == 0) {
             if (isRequired(index)) return tr("%1 is required").arg(columnHeader(index));
         } else {
-            auto securityId = index.parent().siblingAtColumn(securityColumnIndex).data();
+            auto securityId = index.parent().siblingAtColumn(securityColumnIndex).data(Qt::EditRole);
             if (securityId.isNull() && !value.isEmpty()) {
                 return tr("%1 requires a security").arg(columnHeader(index));
             }
